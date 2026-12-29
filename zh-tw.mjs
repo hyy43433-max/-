@@ -77,8 +77,17 @@ const htmlRules = [
   [
     /Tap a tile to set its room and tier\. Pick a brush to place the same room several times\.<span class="desktop"> Right-click to remove a tile\.<\/span>/g,
     '點擊格子以設定房間與階級。選擇筆刷可連續放置相同房間。<span class="desktop">按右鍵可移除格子。</span>'
+  ],
+  [
+    /Stacking more than three of the same room[\s\S]*?strong farm\./g,
+    '堆疊超過三個相同房間現在獲得的加成會變弱，因此<strong>我們基於「蛇形架構」修訂了策略</strong>。在模擬測試中，新版本的效率僅比削弱前低 16%，神廟依然是非常強力的刷圖玩法。'
+  ],
+  [
+    /Snake is on by default\.[\s\S]*?in (<button[^>]*>)[^<]+(<\/button>)\./g,
+    '<strong>蛇形策略預設為開啟。</strong>在建造完整長鏈之前，請先取得全部 36 點神廟輿圖天賦。你可以隨時在 $1設定$2 中關閉它。'
   ]
 ]
+
 
 // 2. 靜態完整詞庫（長句優先匹配，避免被短詞拆解）
 const exactDict = {
@@ -273,6 +282,7 @@ const exactDict = {
   'Golem effectiveness': '魔像強化',
   'Construct effectiveness': '構裝體強化',
   'Humanoid effectiveness': '人形怪物強化',
+  'Rare effectiveness': '稀有怪物效果',
 
   // 版面操作與編輯
   'Match your temple': '比對你的神廟',
@@ -751,12 +761,14 @@ function walk(root) {
   if (!root) return
 
   if (root.nodeType === 1) {
-    const richBlocks = root.matches?.('p, .banner, .rushNote, li, #snakeDetail')
+    const selector = 'p, .banner, .rushNote, li, #snakeDetail, [role="status"], [role="region"], aside, header > div'
+    const richBlocks = root.matches?.(selector)
       ? [root]
-      : [...(root.querySelectorAll?.('p, .banner, .rushNote, li, #snakeDetail') || [])]
+      : [...(root.querySelectorAll?.(selector) || [])]
     for (const block of richBlocks) {
       translateHtmlBlock(block)
     }
+
   }
 
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
